@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: carebridge-asl
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Demo mode by default: do NOT set SIGN_SPEAK_API_KEY on the public host
+      # (anyone could burn the $100 credit through the proxy). Judges can paste
+      # their own key in Settings to switch to live mode.

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareBridge ASL — two-way clinic communication</title>
+<meta name="description" content="A Deaf patient signs, staff hear and read it. Staff speak or type, the patient sees signing avatar and captions. Built on Sign-Speak IRIS 5.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to conversation</a>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true">✋</span>
+    <div><h1>CareBridge ASL</h1><p>Two-way communication at the clinic counter — no interpreter wait, no passing notes.</p></div>
+  </div>
+  <div class="head-actions">
+    <span id="modeBadge" class="badge">Demo mode</span>
+    <button id="tourBtn" class="btn primary">▶ Guided demo (90s)</button>
+    <button id="wipeBtn" class="btn danger-ghost">End visit &amp; wipe</button>
+  </div>
+</header>
+
+<section class="emergency" aria-label="Emergency phrases">
+  <strong>🚨 Emergency — one tap, spoken aloud + shown full-screen:</strong>
+  <div id="emergencyRow"></div>
+</section>
+
+<main id="main">
+  <!-- Patient side -->
+  <section class="panel patient" aria-labelledby="patientH">
+    <h2 id="patientH">🧏 Patient signs <span class="arrow">→</span> staff read &amp; hear</h2>
+    <div class="stage">
+      <video id="cam" autoplay muted playsinline aria-label="Camera preview for signing"></video>
+      <div id="camPlaceholder" class="placeholder">
+        <div class="big-hand" aria-hidden="true">🤟</div>
+        <p>Camera is off. Turn it on to sign to IRIS 5,<br>or tap a phrase card below — it works either way.</p>
+      </div>
+      <div id="liveCaption" class="live-caption" aria-live="polite"></div>
+    </div>
+    <div class="row">
+      <button id="camBtn" class="btn">📷 Turn camera on</button>
+      <button id="signBtn" class="btn primary" disabled>● Start signing</button>
+      <label class="inline">Model
+        <select id="modelSel" aria-label="IRIS 5 recognition model">
+          <option value="iris.5.glimpse">iris.5.glimpse · fastest</option>
+          <option value="iris.5.glance" selected>iris.5.glance · balanced</option>
+          <option value="iris.5.view">iris.5.view · accurate</option>
+          <option value="iris.5.gaze">iris.5.gaze · long-form</option>
+        </select>
+      </label>
+      <label class="inline check"><input type="checkbox" id="voiceOut" checked> Speak result aloud</label>
+    </div>
+    <h3>Symptom phrase cards <span class="hint">(offline — no network, no API cost)</span></h3>
+    <div id="phraseGrid" class="grid"></div>
+    <div class="pain">
+      <span>Pain level:</span><div id="painRow" role="radiogroup" aria-label="Pain level 0 to 10"></div>
+      <span id="painLabel" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- Staff side -->
+  <section class="panel staff" aria-labelledby="staffH">
+    <h2 id="staffH">🩺 Staff speak or type <span class="arrow">→</span> patient sees signing + captions</h2>
+    <div class="stage avatar-stage">
+      <canvas id="avatar" width="520" height="340" aria-label="Signing avatar (demo rendering; Sign-Speak avatar video with API key)"></canvas>
+      <video id="avatarVideo" controls playsinline hidden aria-label="Sign-Speak signing avatar video"></video>
+      <div id="avatarCaption" class="live-caption" aria-live="polite">Captions always on — the patient never has to guess.</div>
+    </div>
+    <div class="row">
+      <button id="micBtn" class="btn">🎙 Speak</button>
+      <input id="staffText" type="text" placeholder="…or type what you want to say, e.g. We need a blood test first."
+             aria-label="Type a message for the patient" autocomplete="off">
+      <button id="sendStaff" class="btn primary">Sign it →</button>
+    </div>
+    <h3>Clinic quick phrases</h3>
+    <div id="staffGrid" class="grid"></div>
+    <div class="teachback">
+      <h3>✔ Teach-back check <span class="hint">— confirm understanding, don't assume it</span></h3>
+      <p id="teachQ">After giving instructions, ask the patient to confirm in their own signs.</p>
+      <div class="row">
+        <button class="btn" data-teach="understood">Patient: “I understand”</button>
+        <button class="btn" data-teach="repeat">Patient: “Please repeat”</button>
+        <button class="btn" data-teach="question">Patient: “I have a question”</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transcript / visit summary -->
+  <section class="panel transcript" aria-labelledby="logH">
+    <h2 id="logH">📋 Visit transcript <span class="hint">— stays on this device, wiped on End visit</span></h2>
+    <ol id="log" aria-live="polite"></ol>
+    <div class="row">
+      <button id="summaryBtn" class="btn">🧾 Make take-home summary</button>
+      <button id="printBtn" class="btn">🖨 Print summary</button>
+    </div>
+    <article id="summary" hidden></article>
+  </section>
+</main>
+
+<details class="settings">
+  <summary>⚙ Settings — Sign-Speak API key, accessibility</summary>
+  <div class="settings-body">
+    <label>API key (optional — without it everything runs in demo mode; key is sent only to this app's server per request, never stored)
+      <input id="apiKey" type="password" placeholder="Paste SIGN_SPEAK_API_KEY…" autocomplete="off">
+    </label>
+    <label class="inline check"><input type="checkbox" id="bigText"> Extra-large text</label>
+    <label class="inline check"><input type="checkbox" id="contrast"> High contrast</label>
+    <p class="hint">Live mode uses POST /v1/sign/translations (IRIS 5), /v1/sign/generations (avatar),
+    /v1/audio/transcriptions, /v1/audio/speech and /v1/realtime/calls via the local server proxy.
+    Get free hackathon credit at client.sign-speak.com — no card required.</p>
+  </div>
+</details>
+
+<footer>
+  <p>CareBridge ASL · Built for the Sign-Speak IRIS 5 Hackathon · Prototype — not a medical device.
+  In an emergency call your local emergency number. ASL is a full language; this tool supports, and never replaces, qualified interpreters for complex care.</p>
+</footer>
+<div id="alertOverlay" hidden role="alertdialog" aria-label="Emergency message"><p id="alertText"></p><button id="alertClose" class="btn primary big">OK — staff have seen this</button></div>
+<script src="app.js"></script>
+</body>
+</html>

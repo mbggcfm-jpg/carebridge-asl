@@ -1,0 +1,7 @@
+{
+  "name": "carebridge-asl",
+  "version": "1.0.0",
+  "description": "Two-way clinic communication with Sign-Speak IRIS 5",
+  "scripts": { "start": "node server.js", "test": "node tests/test.js" },
+  "engines": { "node": ">=18" }
+}

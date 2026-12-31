@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:15,000
+A Deaf patient arrives at urgent care with chest tightness. No interpreter is available yet. This is where misunderstandings happen — allergies, pain, medication. This is CareBridge ASL.
+
+2
+00:00:15,000 --> 00:00:30,000
+One tap: 'I am Deaf, here is my insurance card, please face me.' Spoken aloud for staff, captioned on screen.
+
+3
+00:00:30,000 --> 00:00:55,000
+Staff speak or type, and the patient sees a signing avatar with captions that never turn off. The patient signs back — IRIS 5 streams interim captions while they sign, then speaks the final translation aloud.
+
+4
+00:00:55,000 --> 00:01:20,000
+Pain is captured on a 0-to-10 scale. Asked about allergies, the patient taps an offline card — 'allergic to penicillin' — no network, no API cost, no ambiguity.
+
+5
+00:01:20,000 --> 00:01:45,000
+Before discharge, CareBridge asks for teach-back. 'Understood' is confirmed by the patient and logged — never assumed.
+
+6
+00:01:45,000 --> 00:02:05,000
+Emergency phrases are one tap, full-screen and spoken. The visit ends with a printable take-home summary, generated on the device. End visit wipes everything.
+
+7
+00:02:05,000 --> 00:02:30,000
+Under the hood: all five Sign-Speak endpoints — IRIS 5 translations and realtime, avatar generations, transcription and speech — through a key-safe local proxy, with a full demo mode anyone can try. CareBridge supports interpreters; it never replaces them. Thank you.
