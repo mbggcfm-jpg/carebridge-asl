@@ -1,0 +1,32 @@
+name: unpack
+on:
+  push:
+    paths: ['.github/workflows/unpack.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack repository archive
+        run: |
+          set -e
+          mkdir -p _unpack
+          unzip -o carebridge-asl-repo-pack-20261231.zip -d _unpack
+          rm carebridge-asl-repo-pack-20261231.zip
+          rm .github/workflows/unpack.yml
+          src=_unpack
+          if [ ! -f _unpack/server.js ]; then
+            count=$(find _unpack -mindepth 1 -maxdepth 1 | wc -l)
+            only=$(find _unpack -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            if [ "$count" = "1" ] && [ -n "$only" ] && [ -f "$only/server.js" ]; then src="$only"; fi
+          fi
+          cp -a "$src"/. .
+          rm -rf _unpack
+          find . -maxdepth 3 -type f | sort | head -n 200
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack CareBridge ASL source"
+          git push
